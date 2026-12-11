@@ -1,7 +1,10 @@
+import java.io.Console;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class CadastroPorSexo {
@@ -13,12 +16,17 @@ public class CadastroPorSexo {
         grupos.put("Masculino", new ArrayList<>());
         grupos.put("Feminino", new ArrayList<>());
 
-        try (Scanner entrada = new Scanner(System.in)) {
+        try (Scanner entrada = new Scanner(System.in, codificacaoDaEntrada())) {
             System.out.println("Cadastro de pessoas. Deixe o nome em branco para encerrar.");
 
             while (true) {
                 System.out.print("Nome: ");
-                String nome = entrada.nextLine().trim();
+                if (!entrada.hasNextLine()) {
+                    System.out.println();
+                    break;
+                }
+                // Remove o BOM que o PowerShell acrescenta ao início da entrada redirecionada.
+                String nome = entrada.nextLine().replace("\uFEFF", "").trim();
                 if (nome.isEmpty()) {
                     break;
                 }
@@ -26,11 +34,15 @@ public class CadastroPorSexo {
                 String grupo = lerGrupo(entrada);
                 grupos.get(grupo).add(nome);
             }
+        } catch (NoSuchElementException e) {
+            // A entrada terminou depois de um nome e antes do sexo: essa pessoa fica de fora.
+            System.out.println();
+            System.out.println("A entrada foi encerrada antes do sexo da última pessoa. Ela não foi cadastrada.");
         }
 
         System.out.println();
         for (Map.Entry<String, List<String>> grupo : grupos.entrySet()) {
-            System.out.println("Grupo " + grupo.getKey().toLowerCase() + ": " + grupo.getValue());
+            imprimirGrupo(grupo.getKey(), grupo.getValue());
         }
     }
 
@@ -50,5 +62,22 @@ public class CadastroPorSexo {
                 default -> System.out.println("Sexo não reconhecido. Digite M para masculino ou F para feminino.");
             }
         }
+    }
+
+    static void imprimirGrupo(String nomeDoGrupo, List<String> pessoas) {
+        System.out.println("Grupo " + nomeDoGrupo.toLowerCase() + " (" + pessoas.size() + "):");
+        if (pessoas.isEmpty()) {
+            System.out.println("  nenhuma pessoa");
+        }
+        for (String pessoa : pessoas) {
+            System.out.println("  " + pessoa);
+        }
+    }
+
+    // No terminal, lê com a codificação do console (no Windows, em geral, a página de código 850).
+    // Sem isso, nomes com acento, como "João", chegariam corrompidos. Com a entrada redirecionada, usa UTF-8.
+    static Charset codificacaoDaEntrada() {
+        Console console = System.console();
+        return console != null ? console.charset() : Charset.defaultCharset();
     }
 }
