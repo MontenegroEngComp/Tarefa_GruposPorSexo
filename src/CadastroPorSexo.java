@@ -23,20 +23,32 @@ public class CadastroPorSexo {
                     break;
                 }
 
-                System.out.print("Sexo (M/F): ");
-                String sexo = entrada.nextLine().trim();
-
-                if (sexo.equals("M")) {
-                    grupos.get("Masculino").add(nome);
-                } else if (sexo.equals("F")) {
-                    grupos.get("Feminino").add(nome);
-                }
+                String grupo = lerGrupo(entrada);
+                grupos.get(grupo).add(nome);
             }
         }
 
         System.out.println();
         for (Map.Entry<String, List<String>> grupo : grupos.entrySet()) {
             System.out.println("Grupo " + grupo.getKey().toLowerCase() + ": " + grupo.getValue());
+        }
+    }
+
+    // Repete a pergunta até reconhecer o sexo. Aceita a letra ou a palavra, em maiúsculas ou minúsculas.
+    static String lerGrupo(Scanner entrada) {
+        while (true) {
+            System.out.print("Sexo (M/F): ");
+            String sexo = entrada.nextLine().trim().toUpperCase();
+
+            switch (sexo) {
+                case "M", "MASCULINO" -> {
+                    return "Masculino";
+                }
+                case "F", "FEMININO" -> {
+                    return "Feminino";
+                }
+                default -> System.out.println("Sexo não reconhecido. Digite M para masculino ou F para feminino.");
+            }
         }
     }
 }
