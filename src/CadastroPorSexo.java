@@ -1,5 +1,5 @@
-import java.io.Console;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,13 +53,14 @@ public class CadastroPorSexo {
             String sexo = entrada.nextLine().trim().toUpperCase();
 
             switch (sexo) {
-                case "M", "MASCULINO" -> {
+                case "M":
+                case "MASCULINO":
                     return "Masculino";
-                }
-                case "F", "FEMININO" -> {
+                case "F":
+                case "FEMININO":
                     return "Feminino";
-                }
-                default -> System.out.println("Sexo não reconhecido. Digite M para masculino ou F para feminino.");
+                default:
+                    System.out.println("Sexo não reconhecido. Digite M para masculino ou F para feminino.");
             }
         }
     }
@@ -77,7 +78,12 @@ public class CadastroPorSexo {
     // No terminal, lê com a codificação do console (no Windows, em geral, a página de código 850).
     // Sem isso, nomes com acento, como "João", chegariam corrompidos. Com a entrada redirecionada, usa UTF-8.
     static Charset codificacaoDaEntrada() {
-        Console console = System.console();
-        return console != null ? console.charset() : Charset.defaultCharset();
+        if (System.console() == null) {
+            return StandardCharsets.UTF_8;
+        }
+
+        // O Java informa a codificação do console em stdout.encoding. Antes da versão 19, era sun.stdout.encoding.
+        String codificacao = System.getProperty("stdout.encoding", System.getProperty("sun.stdout.encoding"));
+        return codificacao != null ? Charset.forName(codificacao) : Charset.defaultCharset();
     }
 }
