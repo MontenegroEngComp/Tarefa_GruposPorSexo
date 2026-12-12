@@ -38,11 +38,12 @@ A versão com `split` está no repositório [Tarefa_Colecoes](https://github.com
 
 ## Ambiente
 
-| Item | Versão validada |
+| Item | Versão |
 |---|---|
-| Java (JDK) | 21.0.13 |
+| Java (JDK) | 11 ou superior |
+| JDK usado nos testes | 21.0.13, com o código compilado também em modo de compatibilidade com o Java 11 (`--release 11`) |
 
-O programa usa só a biblioteca padrão do Java. Não há dependências para instalar. Qualquer JDK a partir da versão 17 compila o código.
+O programa usa só a biblioteca padrão do Java. Não há dependências para instalar. Em versões anteriores à 19, o console do Windows pode mostrar os acentos das mensagens trocados, sem afetar o resultado.
 
 ## Instalação
 
@@ -56,7 +57,7 @@ cd Tarefa_GruposPorSexo
 Na raiz do projeto, compile e execute:
 
 ```powershell
-javac -d out src/CadastroPorSexo.java
+javac -encoding UTF-8 -d out src/CadastroPorSexo.java
 java -cp out CadastroPorSexo
 ```
 
@@ -116,7 +117,7 @@ Em todos os casos o programa mostra uma mensagem compreensível, sem exibir a ex
 
 ## Acentos no console do Windows
 
-O console do Windows envia o texto digitado em uma codificação própria (em geral, a página de código 850), diferente do UTF-8 que o Java usa por padrão. Sem tratamento, um nome como `João` chegaria corrompido. O programa lê o teclado com a codificação do próprio console (`System.console().charset()`). Quando a entrada vem de um arquivo ou de um pipe, usa UTF-8.
+O console do Windows envia o texto digitado em uma codificação própria (em geral, a página de código 850), diferente do UTF-8 que o Java usa por padrão. Sem tratamento, um nome como `João` chegaria corrompido. O programa lê o teclado com a codificação do próprio console (propriedade `stdout.encoding`, ou `sun.stdout.encoding` antes do Java 19). Quando a entrada vem de um arquivo ou de um pipe, usa UTF-8.
 
 ## Testes
 
@@ -155,6 +156,14 @@ Todo o código está em [src/CadastroPorSexo.java](src/CadastroPorSexo.java).
 | Leitura e validação do sexo | `lerGrupo` |
 | Impressão de cada grupo | `imprimirGrupo` |
 | Leitura com a codificação do console | `codificacaoDaEntrada` |
+
+## Melhorias aplicadas
+
+Correção feita depois da primeira versão:
+
+| Melhoria | Antes | Agora |
+|---|---|---|
+| Versões do Java | Só compilava a partir do Java 17 | Compila a partir do Java 11 |
 
 ## Limites do projeto
 
